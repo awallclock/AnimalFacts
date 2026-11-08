@@ -30,7 +30,6 @@ for i = 1, _G.MAX_PARTY_MEMBERS do
 	partyUnitPet[i] = "partypet" .. i
 end
 
-
 -- things to do on initialize
 function AnimalFacts:OnInitialize()
 	local defaults = {
@@ -55,7 +54,7 @@ function AnimalFacts:OnInitialize()
 	}
 	SLASH_AnimalFacts1 = "/af"
 	SLASH_AnimalFacts2 = "/animalfacts"
-	SlashCmdList["AnimalFacts"] = function(msg)
+	SlashCmdList["ANIMALFACTS"] = function(msg)
 		AnimalFacts:SlashCommand(msg)
 	end
 	self.db = LibStub("AceDB-3.0"):New("AnimalFactsDB", defaults, true)
@@ -273,15 +272,15 @@ function AnimalFacts:SlashCommand(arg)
 		end
 	end
 	local chatChannelDict = {
-		["s"] = "SAY",      -- requires group
-		["p"] = "PARTY",    -- rquires party
-		["g"] = "GUILD",    -- requires guild
-		["ra"] = "RAID",    -- requires raid
+		["s"] = "SAY", -- requires group
+		["p"] = "PARTY", -- rquires party
+		["g"] = "GUILD", -- requires guild
+		["ra"] = "RAID", -- requires raid
 		["rw"] = "RAID_WARNING", --requires raid and assist
-		["y"] = "YELL",     -- requires group
+		["y"] = "YELL", -- requires group
 		["bg"] = "INSTANCE_CHAT", --requires being in instancej
 		["i"] = "INSTANCE_CHAT", --rquires bein in instance
-		["o"] = "OFFICER",  --requires guild
+		["o"] = "OFFICER", --requires guild
 		["r"] = "WHISPER",
 		["w"] = "WHISPER",
 		["t"] = "WHISPER",
@@ -291,7 +290,6 @@ function AnimalFacts:SlashCommand(arg)
 		["4"] = "CHANNEL",
 		["5"] = "CHANNEL",
 	}
-
 
 	local msg
 	local out = AnimalFacts:GetFactAll()
