@@ -1,6 +1,5 @@
 local addOnName, aFacts = ...
 
-local _G = _G
 -- loading ace3
 AnimalFacts =
 	LibStub("AceAddon-3.0"):NewAddon("Animal Facts", "AceConsole-3.0", "AceTimer-3.0", "AceComm-3.0", "AceEvent-3.0")
@@ -15,7 +14,26 @@ AnimalFacts._commPrefix = string.upper(addOnName)
 
 local IsInRaid, IsInGroup, IsGUIDInGroup, isOnline = IsInRaid, IsInGroup, IsGUIDInGroup, isOnline
 local IsInInstance, IsInGuild = IsInInstance, IsInGuild
-local IsInCombat = UnitAffectingCombat("player")
+local _G = _G
+
+
+local function IsInCombat()
+	return InCombatLockdown()
+end
+
+local function ChatLocked()
+	return C_ChatInfo ~= nil
+		and C_ChatInfo.InChatMessagingLockdown ~= nil
+		and C_ChatInfo.InChatMessagingLockdown()
+end
+
+local SendChatMessage = function(message, chatType, languageID, target)
+	if ChatLocked() then
+		return
+	end
+	C_ChatInfo.SendChatMessage(message, chatType, languageID, target)
+
+end
 
 --yoinked from RankSentinel, sorry :(
 -- cache relevant unitids once so we don't do concat every call
@@ -36,7 +54,7 @@ function AnimalFacts:OnInitialize()
 		profile = {
 			defaultChannel = "SAY",
 			timerToggle = false,
-			factTimer = "10",
+			factTimer = 10,
 			defaultAutoChannel = "PARTY",
 			leader = "",
 			pleader = "",
@@ -88,9 +106,13 @@ function AnimalFacts:OutputFactTimer()
 	end
 end
 
---register the events for chat messages, (Only for Raid and Party), and read the messages for the command "!bf", and then run the function AnimalFacts:SlashCommand
+--register the events for chat messages, (Only for Raid and Party), and read the messages for the command "!bf", and then run the function BirdFacts:SlashCommand
 function AnimalFacts:readChat(event, msg, _, _, _, sender)
-	if IsInCombat then
+
+	if IsInCombat() or ChatLocked() then
+		return
+	end
+	if issecretvalue and issecretvalue(msg) then
 		return
 	end
 	local msgLower = string.lower(msg)
@@ -264,6 +286,9 @@ end
 
 -- slash commands and their outputs
 function AnimalFacts:SlashCommand(arg)
+	if ChatLocked() then
+		return
+	end
 	local function findKeyFromValue(table, input)
 		for key, value in pairs(table) do
 			if value == input then
@@ -317,14 +342,11 @@ function AnimalFacts:SlashCommand(arg)
 	end
 
 	if msg == "opt" or msg == "options" then
-		if IsInCombat then
-			AnimalFacts:Print("You cannot open the options panel while in combat.")
-			return
+		if not IsInCombat() then
+			AnimalFacts:OpenSettings()
 		end
-		AnimalFacts:OpenSettings()
-		return
 	elseif msg == "auto" then
-		if not IsInCombat then
+		if not IsInCombat() then
 			AnimalFacts:SlashCommand(defaultAuto)
 		end
 	elseif not chatChannelDict[msg] then
